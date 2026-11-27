@@ -1,16 +1,30 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Love Edges & Family Canvas Animation Scenes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- SEO va ijtimoiy tarmoq (Open Graph) teglari -->
+  <title>Love Edges — Rasm konturlarini uchqunlar bilan chizuvchi animatsiya</title>
+  <meta name="description"
+    content="Rasm chekka konturlarini uchqunlar va musiqa bilan chizuvchi interaktiv Flutter Web animatsiyasi." />
+  <meta name="keywords" content="love edges, loveedges.uz, flutter web, animatsiya, uchqunlar" />
+  <link rel="canonical" href="https://www.loveedges.uz/" />
+
+  <meta property="og:title" content="Love Edges" />
+  <meta property="og:description" content="Rasm chekka konturlarini uchqunlar bilan chizuvchi animatsiya." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.loveedges.uz/" />
+
+  <!-- PWA / Mobil sozlamalar -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Love Edges">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Love Edges & Family Animation</title>
   <link rel="manifest" href="manifest.json">
+
   <style>
     body {
       margin: 0;
@@ -19,6 +33,7 @@
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     #loading {
       display: flex;
       flex-direction: column;
@@ -29,6 +44,7 @@
       font-size: 16px;
       letter-spacing: 0.5px;
     }
+
     .spinner {
       width: 44px;
       height: 44px;
@@ -38,11 +54,15 @@
       animation: spin 0.9s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
       margin-bottom: 18px;
     }
+
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
   </style>
 </head>
+
 <body>
   <div id="loading">
     <div class="spinner"></div>
@@ -53,7 +73,7 @@
   <audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
 
   <script>
-    (function() {
+    (function () {
       var audio = document.getElementById('bg-music');
       if (!audio) return;
       audio.volume = 0.75;
@@ -61,12 +81,12 @@
       function attemptPlay() {
         var promise = audio.play();
         if (promise !== undefined) {
-          promise.then(function() {
+          promise.then(function () {
             window._isMusicPlaying = true;
             if (window._flutterMusicCallback) {
               window._flutterMusicCallback(true);
             }
-          }).catch(function(err) {
+          }).catch(function (err) {
             // Autoplay siyosati bo'yicha foydalanuvchi birinchi marta bosishini kutadi
             window._isMusicPlaying = false;
             if (window._flutterMusicCallback) {
@@ -76,22 +96,22 @@
         }
       }
 
-      window.playMusic = function() {
+      window.playMusic = function () {
         if (!audio) return;
-        audio.play().then(function() {
+        audio.play().then(function () {
           window._isMusicPlaying = true;
           if (window._flutterMusicCallback) window._flutterMusicCallback(true);
-        }).catch(function(e) {});
+        }).catch(function (e) { });
       };
 
-      window.pauseMusic = function() {
+      window.pauseMusic = function () {
         if (!audio) return;
         audio.pause();
         window._isMusicPlaying = false;
         if (window._flutterMusicCallback) window._flutterMusicCallback(false);
       };
 
-      window.toggleMusic = function() {
+      window.toggleMusic = function () {
         if (!audio) return false;
         if (audio.paused) {
           window.playMusic();
@@ -102,7 +122,7 @@
         }
       };
 
-      window.isMusicPlaying = function() {
+      window.isMusicPlaying = function () {
         return !!(audio && !audio.paused);
       };
 
@@ -112,7 +132,7 @@
       attemptPlay();
 
       // Foydalanuvchi sahifaga birinchi marta bosishi yoki tugma bosishi bilan chalinish
-      var userTrigger = function() {
+      var userTrigger = function () {
         if (audio && audio.paused) {
           attemptPlay();
         }
@@ -126,4 +146,5 @@
 
   <script src="flutter_bootstrap.js" async></script>
 </body>
+
 </html>
