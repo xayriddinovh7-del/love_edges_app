@@ -1,0 +1,11 @@
+{
+  "name": "Love Edges & Family Scenes",
+  "short_name": "LoveScenes",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#08050F",
+  "theme_color": "#08050F",
+  "description": "Love Edges & Family Canvas Animation Scenes",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}

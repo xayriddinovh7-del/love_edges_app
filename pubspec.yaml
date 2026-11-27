@@ -1,0 +1,19 @@
+name: love_edges
+description: Rasmning chekka konturlarini uchqunlar bilan chizadigan animatsiya (Python/pygame kodining Flutter varianti).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/love.jpg
+    - assets/love_photo.jpg
+    - assets/music.mp3
+    - assets/Lady GaGa - Die With A Smile (feat. Bruno Mars) (www.okay.uz).mp3

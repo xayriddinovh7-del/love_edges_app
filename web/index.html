@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Love Edges & Family Canvas Animation Scenes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Love Edges">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Love Edges & Family Animation</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #08050f;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: #ffa5cd;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(255, 165, 205, 0.2);
+      border-top-color: #ffa5cd;
+      border-radius: 50%;
+      animation: spin 0.9s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+      margin-bottom: 18px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <div class="spinner"></div>
+    <div>Sahna yuklanmoqda...</div>
+  </div>
+
+  <!-- Fon musiqasi: Lady GaGa & Bruno Mars - Die With A Smile -->
+  <audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
+
+  <script>
+    (function() {
+      var audio = document.getElementById('bg-music');
+      if (!audio) return;
+      audio.volume = 0.75;
+
+      function attemptPlay() {
+        var promise = audio.play();
+        if (promise !== undefined) {
+          promise.then(function() {
+            window._isMusicPlaying = true;
+            if (window._flutterMusicCallback) {
+              window._flutterMusicCallback(true);
+            }
+          }).catch(function(err) {
+            // Autoplay siyosati bo'yicha foydalanuvchi birinchi marta bosishini kutadi
+            window._isMusicPlaying = false;
+            if (window._flutterMusicCallback) {
+              window._flutterMusicCallback(false);
+            }
+          });
+        }
+      }
+
+      window.playMusic = function() {
+        if (!audio) return;
+        audio.play().then(function() {
+          window._isMusicPlaying = true;
+          if (window._flutterMusicCallback) window._flutterMusicCallback(true);
+        }).catch(function(e) {});
+      };
+
+      window.pauseMusic = function() {
+        if (!audio) return;
+        audio.pause();
+        window._isMusicPlaying = false;
+        if (window._flutterMusicCallback) window._flutterMusicCallback(false);
+      };
+
+      window.toggleMusic = function() {
+        if (!audio) return false;
+        if (audio.paused) {
+          window.playMusic();
+          return true;
+        } else {
+          window.pauseMusic();
+          return false;
+        }
+      };
+
+      window.isMusicPlaying = function() {
+        return !!(audio && !audio.paused);
+      };
+
+      // Sahna yuklanishi bilan avtomatik boshlashga urinish
+      window.addEventListener('load', attemptPlay);
+      document.addEventListener('DOMContentLoaded', attemptPlay);
+      attemptPlay();
+
+      // Foydalanuvchi sahifaga birinchi marta bosishi yoki tugma bosishi bilan chalinish
+      var userTrigger = function() {
+        if (audio && audio.paused) {
+          attemptPlay();
+        }
+      };
+      window.addEventListener('pointerdown', userTrigger, { passive: true });
+      window.addEventListener('click', userTrigger, { passive: true });
+      window.addEventListener('touchstart', userTrigger, { passive: true });
+      window.addEventListener('keydown', userTrigger, { passive: true });
+    })();
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
