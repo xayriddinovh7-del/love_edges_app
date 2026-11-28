@@ -19,9 +19,17 @@ class LoveEdgesApp extends StatefulWidget {
 }
 
 class _LoveEdgesAppState extends State<LoveEdgesApp> {
-  int _activeScene = 1;
+  int _activeScene = 0; // Birinchi bo'lib yurakcha bo'limi ochiladi
+  bool _panel3Unlocked = false; // 2-panel bosilganda 3-panel tayyor bo'lib chiqadi
   bool _showControls = true;
   Key _sceneKey = UniqueKey();
+  final ScrollController _menuScrollCtrl = ScrollController();
+
+  @override
+  void dispose() {
+    _menuScrollCtrl.dispose();
+    super.dispose();
+  }
 
   void _restartCurrentScene() {
     setState(() {
@@ -30,11 +38,26 @@ class _LoveEdgesAppState extends State<LoveEdgesApp> {
   }
 
   void _selectScene(int index) {
-    if (_activeScene != index) {
+    final shouldUnlockPanel3 = index >= 1 && !_panel3Unlocked;
+    if (_activeScene != index || shouldUnlockPanel3) {
       setState(() {
         _activeScene = index;
+        if (index >= 1) {
+          _panel3Unlocked = true;
+        }
         _sceneKey = UniqueKey();
       });
+      if (index == 1) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_menuScrollCtrl.hasClients) {
+            _menuScrollCtrl.animateTo(
+              _menuScrollCtrl.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 450),
+              curve: Curves.easeOutCubic,
+            );
+          }
+        });
+      }
     }
   }
 
@@ -78,8 +101,8 @@ class _LoveEdgesAppState extends State<LoveEdgesApp> {
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,
                 top: _showControls ? 16 : -80,
-                left: 0,
-                right: 0,
+                left: 12,
+                right: 12,
                 child: Center(
                   child: Container(
                     padding:
@@ -99,49 +122,80 @@ class _LoveEdgesAppState extends State<LoveEdgesApp> {
                         ),
                       ],
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _menuButton(
-                          index: 0,
-                          icon: Icons.favorite,
-                          label: 'Urayotgan Qor Yuragi',
-                          active: _activeScene == 0,
+                    child: ScrollConfiguration(
+                      behavior: const MaterialScrollBehavior().copyWith(
+                        dragDevices: {
+                          ui.PointerDeviceKind.touch,
+                          ui.PointerDeviceKind.mouse,
+                          ui.PointerDeviceKind.trackpad,
+                        },
+                      ),
+                      child: SingleChildScrollView(
+                        controller: _menuScrollCtrl,
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _menuButton(
+                              index: 0,
+                              icon: Icons.favorite,
+                              label: 'Urayotgan Qor Yuragi',
+                              active: _activeScene == 0,
+                            ),
+                            const SizedBox(width: 8),
+                            _menuButton(
+                              index: 1,
+                              icon: Icons.child_care,
+                              label: 'Qo\'lida Bolali Ona',
+                              active: _activeScene == 1,
+                            ),
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 380),
+                              curve: Curves.easeOutCubic,
+                              child: _panel3Unlocked
+                                  ? AnimatedOpacity(
+                                      duration:
+                                          const Duration(milliseconds: 380),
+                                      opacity: 1.0,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const SizedBox(width: 8),
+                                          _menuButton(
+                                            index: 2,
+                                            icon: Icons.auto_awesome,
+                                            label:
+                                                'Qor Bo\'roni (Oila: Ota, Ona & Bola)',
+                                            active: _activeScene == 2,
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                            Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              width: 1,
+                              height: 24,
+                              color: Colors.white24,
+                            ),
+                            IconButton(
+                              tooltip: 'Qayta boshlash (R / Space / Bosish)',
+                              icon: const Icon(Icons.refresh,
+                                  size: 20, color: Colors.white70),
+                              onPressed: _restartCurrentScene,
+                            ),
+                            IconButton(
+                              tooltip: 'Menyuni yashirish (H)',
+                              icon: const Icon(Icons.visibility_off_outlined,
+                                  size: 19, color: Colors.white70),
+                              onPressed: () =>
+                                  setState(() => _showControls = false),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        _menuButton(
-                          index: 1,
-                          icon: Icons.child_care,
-                          label: 'Qo\'lida Bolali Ona',
-                          active: _activeScene == 1,
-                        ),
-                        const SizedBox(width: 8),
-                        _menuButton(
-                          index: 2,
-                          icon: Icons.auto_awesome,
-                          label: 'Qor Bo\'roni (Oila: Ota, Ona & Bola)',
-                          active: _activeScene == 2,
-                        ),
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                          width: 1,
-                          height: 24,
-                          color: Colors.white24,
-                        ),
-                        IconButton(
-                          tooltip: 'Qayta boshlash (R / Space / Bosish)',
-                          icon: const Icon(Icons.refresh,
-                              size: 20, color: Colors.white70),
-                          onPressed: _restartCurrentScene,
-                        ),
-                        IconButton(
-                          tooltip: 'Menyuni yashirish (H)',
-                          icon: const Icon(Icons.visibility_off_outlined,
-                              size: 19, color: Colors.white70),
-                          onPressed: () =>
-                              setState(() => _showControls = false),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
